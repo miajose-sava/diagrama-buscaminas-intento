@@ -1,0 +1,199 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+package "com.ups.buscaminas.controller" {
+    class Controlador {
+        - juego: IJuego
+        - vista: Vista
+        + Controlador(juego: IJuego, vista: Vista)
+        + iniciarJuego(): void
+        - buclePrincipal(): void
+        + procesarDescubrir(entrada: String): void
+        + procesarMarcar(entrada: String): void
+        - parseCoordenada(entrada: String): int[]
+        + descubrirCasilla(fila: int, columna: int): void
+        + marcarCasilla(fila: int, columna: int): void
+        - actualizarTablero(): void
+        - procesarEntrada(entrada: String, accion: Consumer<int[]>)
+    }
+}
+
+package "com.ups.buscaminas.view" {
+    class Vista {
+        + mostrarMensaje(mensaje: String): void
+        + mostrarError(mensaje: String): void
+        + mostrarTablero(tablero: String[][]): void
+        - imprimirEncabezadoColumnas(columnas: int): void
+    }
+}
+
+package "com.ups.buscaminas.model" {
+    interface IJuego {
+        {abstract} + iniciar(): void
+        {abstract} + jugar(): void
+        {abstract} + verificarFin(): boolean
+        {abstract} + obtenerEstadoTablero(): String[][]
+        {abstract} + descubrirCasilla(fila: int, columna: int): void
+        {abstract} + marcarCasilla(fila: int, columna: int): void
+        {abstract} + guardar(rutaArchivo: String): void
+        {abstract} + cargar(rutaArchivo: String): void
+        {abstract} + getJugador(): Jugador
+        {abstract} + setJugador(jugador: Jugador): void
+        {abstract} + getTablero(): Tablero
+    }
+
+    class Juego {
+        - tablero: Tablero
+        - jugador: Jugador
+        + Juego()
+        + iniciar(): void
+        + jugar(): void
+        + verificarFin(): boolean
+        + obtenerEstadoTablero(): String[][]
+        + descubrirCasilla(fila: int, columna: int): void
+        + marcarCasilla(fila: int, columna: int): void
+        + guardar(rutaArchivo: String): void
+        + cargar(rutaArchivo: String): void
+        + getJugador(): Jugador
+        + setJugador(jugador: Jugador): void
+        + getTablero(): Tablero
+    }
+
+    class Tablero {
+        - {static} FILAS: int = 10
+        - {static} COLUMNAS: int = 10
+        - {static} CANTIDAD_MINAS: int = 10
+        - casillas: Casilla[][]
+        - casillasSegurasDescubiertas: int
+        + Tablero()
+        + inicializar(): void
+        + colocarMinas(): void
+        + calcularAdyacencias(): void
+        + revelar(fila: int, columna: int): void
+        + verificarVictoria(): boolean
+        + verificarDerrota(): boolean
+        + marcarCasilla(fila: int, columna: int): void
+        + getCasillas(): Casilla[][]
+        + getFilas(): int
+        + getColumnas(): int
+        - obtenerCasilla(fila: int, columna: int): Casilla
+    }
+
+    class Jugador {
+        - nombre: String
+        - estado: EstadoJugador
+        + Jugador(nombre: String)
+        + parsearYValidarCoordenada(coordenada: String): int[]
+        + seleccionarCasilla(coordenada: String): void
+        + marcarCasilla(coordenada: String): void
+        + getNombre(): String
+        + setNombre(nombre: String): void
+        + getEstado(): EstadoJugador
+        + setEstado(estado: EstadoJugador): void
+    }
+
+    enum EstadoJugador {
+        ACTIVO
+        GANÓ
+        PERDIÓ
+    }
+
+    class Partida {
+        - tablero: Tablero
+        - jugador: Jugador
+        + Partida(tablero: Tablero, jugador: Jugador)
+        + getTablero(): Tablero
+        + getJugador(): Jugador
+    }
+
+    class GestorPartida {
+        + guardarPartida(rutaArchivo: String, tablero: Tablero, jugador: Jugador): void
+        + cargarPartida(rutaArchivo: String): Partida
+    }
+
+    class Casilla {
+        # tieneMina: boolean
+        # estaDescubierta: boolean
+        # estaMarcada: boolean
+        # minasAdyacentes: int
+        # fila: int
+        # columna: int
+        + Casilla()
+        + Casilla(fila: int, columna: int)
+        + revelar(): void
+        + isTieneMina(): boolean
+        + setTieneMina(tieneMina: boolean): void
+        + isEstaDescubierta(): boolean
+        + setEstaDescubierta(estaDescubierta: boolean): void
+        + isEstaMarcada(): boolean
+        + setEstaMarcada(estaMarcada: boolean): void
+        + getMinasAdyacentes(): int
+        + setMinasAdyacentes(minasAdyacentes: int): void
+        + getFila(): int
+        + setFila(fila: int): void
+        + getColumna(): int
+        + setColumna(columna: int): void
+    }
+
+    class CasillaMina {
+        + CasillaMina(fila: int, columna: int)
+        + revelar(): void
+    }
+
+    class CasillaSegura {
+        + CasillaSegura(fila: int, columna: int)
+        + revelar(): void
+    }
+
+    package "exception" {
+        class BuscaMinasException {
+            + BuscaMinasException(mensaje: String)
+        }
+        class AccionNoPermitidaException {
+            + AccionNoPermitidaException(mensaje: String)
+        }
+        class CasillaYaDescubiertaException {
+            + CasillaYaDescubiertaException(mensaje: String)
+        }
+        class CoordenadasFueraDelTableroException {
+            + CoordenadasFueraDelTableroException(mensaje: String)
+        }
+        class CoordenadasInvalidasException {
+            + CoordenadasInvalidasException(mensaje: String)
+        }
+    }
+
+    interface Serializable
+    class Exception
+
+    ' Relaciones de Herencia e Implementación Lógica
+    Juego ..|> IJuego
+    CasillaMina --|> Casilla
+    CasillaSegura --|> Casilla
+    
+    BuscaMinasException --|> Exception
+    AccionNoPermitidaException --|> BuscaMinasException
+    CasillaYaDescubiertaException --|> BuscaMinasException
+    CoordenadasFueraDelTableroException --|> BuscaMinasException
+    CoordenadasInvalidasException --|> BuscaMinasException
+
+    Casilla ..|> Serializable
+    Tablero ..|> Serializable
+    Jugador ..|> Serializable
+    Partida ..|> Serializable
+
+    ' Relaciones de Estructura (Composición y Agregación)
+    Juego *--> Tablero
+    Juego *--> Jugador
+    Tablero *--> Casilla : matriz 10x10
+    Partida o--> Tablero
+    Partida o--> Jugador
+    Jugador +-- EstadoJugador
+}
+
+' Relaciones del Patrón Arquitectónico MVC (Conectores externos)
+Controlador --> IJuego : consulta y opera el Modelo
+Controlador --> Vista : solicita renderizado visual
+@enduml
